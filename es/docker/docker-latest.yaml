@@ -1,0 +1,19 @@
+rules:
+  - id: no-latest-tag
+    name: "Evitar etiqueta 'latest' en imágenes de contenedores"
+    description: |
+      La etiqueta 'latest' en imágenes de contenedores puede cambiar sin aviso, lo que afecta a la
+      reproducibilidad, seguridad y estabilidad de los despliegues. Usa siempre una versión específica
+      (ej: 'nginx:1.25.3', 'ghcr.io/mongodb/kingfisher:1.99.0').
+
+      Esta regla aplica a Dockerfiles, docker-compose, Kubernetes manifests, código que use
+      Testcontainers, y cualquier otro fichero que referencie imágenes de contenedor.
+    severity: WARNING
+    languages: [generic]
+    pattern: |
+      .*[a-zA-Z0-9._/-]+:latest.*
+    message: |
+      Evita usar la etiqueta 'latest' en imágenes de contenedor. Usa una versión específica para
+      garantizar la reproducibilidad y seguridad.
+    fix: |
+      Sustituye ':latest' por una versión específica (ej: ':1.25.3' en lugar de ':latest').
