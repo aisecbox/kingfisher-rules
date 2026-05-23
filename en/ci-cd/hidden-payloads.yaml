@@ -1,0 +1,100 @@
+rules:
+  - id: ci-cd-hidden-payload-base64
+    name: "Hidden payload: Base64-encoded script in CI/CD pipeline"
+    description: |
+      Detects Base64-encoded payloads that are decoded and executed in CI/CD pipeline files
+      (GitHub Actions, GitLab CI, Jenkins, Azure Pipelines, Bitbucket Pipelines, etc.).
+
+      Attackers may embed Base64-encoded malicious scripts in workflow files to evade static
+      analysis and execute arbitrary code during pipeline execution. Common patterns include:
+      - `echo <base64> | base64 -d | bash`
+      - `base64 -d <<< <payload> | sh`
+      - `eval $(echo <base64> | base64 -d)`
+
+      This rule flags any use of base64 decode (or similar decoding utilities) piped to a shell
+      interpreter or eval within CI/CD configuration files.
+    severity: ERROR
+    languages: [generic]
+    pattern: |
+      .*(?:base64|base32|xxd\s+-r|openssl\s+base64)\s+(?:-d|--decode).*(?:\|\s*(?:ba)?sh|\|\s*(?:/bin/)?bash|\|\s*eval|\$\s*\().*
+    message: |
+      CI/CD Hidden Payload detected: Base64 or encoded content is being decoded and executed.
+      This pattern is commonly used to conceal malicious scripts in pipeline definitions.
+
+      Review the decoded content immediately. If this is not an authorized and reviewed script,
+      treat it as a potential supply chain compromise.
+    fix: |
+      1. Immediately decode the payload and inspect its contents.
+      2. If the payload is malicious, remove it and rotate any credentials exposed during pipeline execution.
+      3. If the payload is legitimate, replace the encoded form with a clear, reviewed script stored in a
+         trusted location (e.g., a version-controlled script with a checksum).
+      4. Consider using GitHub Actions allow-lists or required reviews for workflow changes.
+    references:
+      - "https://github.com/cycode/ghas-blog/blob/main/content/posts/argocd-vulnerability.md"
+      - "https://www.cidersecurity.io/blog/research/argocd-vulnerability/"
+      - "https://aisecbox/blog/el-ataque-megalodon-de-teampcp-5561-repositorios-de-github-comprometidos-en-horas"
+
+  - id: ci-cd-hidden-payload-eval
+    name: "Hidden payload: eval with obfuscated content in CI/CD pipeline"
+    description: |
+      Detects use of `eval` with obfuscated or dynamically constructed content in CI/CD
+      pipeline files. eval can be used to execute dynamically assembled commands that are
+      difficult to inspect through static analysis.
+
+      This is particularly dangerous in CI/CD contexts where the evaluated content may come
+      from environment variables, secrets, or external sources that an attacker can influence.
+    severity: WARNING
+    languages: [generic]
+    pattern: |
+      .*\beval\s+(?:\$|"|\$\{|\$\().*
+    message: |
+      Use of 'eval' with variable substitution in CI/CD pipeline. This can execute hidden or
+      dynamically constructed commands that evade static analysis.
+
+      Review the eval usage to ensure the evaluated content comes from a trusted source
+      and cannot be influenced by external actors.
+    fix: |
+      Replace eval with explicit, hardcoded commands. If dynamic behavior is required, use
+      parameterized scripts or template expansion instead of eval.
+
+  - id: ci-cd-hidden-payload-curl-pipe
+    name: "Hidden payload: curl pipe to shell in CI/CD pipeline"
+    description: |
+      Detects patterns where remote content is fetched and piped directly to a shell
+      interpreter (curl | bash, wget -O - | sh, etc.) in CI/CD pipeline files.
+
+      This is a common delivery mechanism for malware and backdoors, as it allows
+      attackers to execute arbitrary code from a remote server during pipeline execution.
+      Even legitimate URLs can be compromised.
+    severity: WARNING
+    languages: [generic]
+    pattern: |
+      .*(?:curl|wget)\s+(?:-[^\s]*\s)*\S+\s*(?:\||;).*(?:ba)?sh\b.*
+    message: |
+      Remote content is being piped directly to a shell interpreter in a CI/CD pipeline.
+      This pattern (curl/wget | bash/sh) is commonly used to deliver and execute malicious payloads.
+
+      Verify the remote URL is trustworthy and the content is pinned to a known checksum.
+    fix: |
+      1. Download the script to a file first and verify its checksum against a known value.
+      2. Store reviewed scripts in your repository instead of fetching them at runtime.
+      3. If remote fetching is unavoidable, pin the URL to a specific version and verify integrity.
+
+  - id: ci-cd-hidden-payload-python-code
+    name: "Hidden payload: Inline Python/Perl/Ruby execution with encoded content in CI/CD"
+    description: |
+      Detects use of `python -c`, `perl -e`, or `ruby -e` with Base64/hex-encoded
+      payloads or suspicious eval/exec patterns in CI/CD pipeline files.
+    severity: WARNING
+    languages: [generic]
+    pattern: |
+      .*(?:python(?:3)?\s+-c|perl\s+-e|ruby\s+-e).*(?:base64|decode|exec|eval|__import__|fromhex).*
+    message: |
+      Inline script execution (python -c / perl -e / ruby -e) with potential encoding or dynamic
+      code execution functions detected in a CI/CD pipeline file.
+
+      This pattern can be used to hide malicious logic that only becomes visible at runtime.
+    fix: |
+      1. Decode and review the inline script to confirm it is benign and authorized.
+      2. Replace inline code with a properly versioned and reviewed script file.
+      3. If the payload involves credential access or network calls, rotate affected secrets.

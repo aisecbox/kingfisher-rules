@@ -1,0 +1,103 @@
+rules:
+  - id: ci-cd-hidden-payload-base64
+    name: "Payload oculto: Script codificado en Base64 en pipelines CI/CD"
+    description: |
+      Detecta payloads codificados en Base64 que se decodifican y ejecutan en ficheros de
+      pipelines CI/CD (GitHub Actions, GitLab CI, Jenkins, Azure Pipelines, Bitbucket Pipelines, etc.).
+
+      Los atacantes pueden incrustar scripts maliciosos codificados en Base64 en ficheros de flujos
+      de trabajo para evadir el análisis estático y ejecutar código arbitrario durante la ejecución
+      del pipeline. Patrones comunes:
+      - `echo <base64> | base64 -d | bash`
+      - `base64 -d <<< <payload> | sh`
+      - `eval $(echo <base64> | base64 -d)`
+
+      Esta regla detecta cualquier uso de decodificación base64 (o utilidades similares) seguido de
+      una tubería a un intérprete de comandos o eval en ficheros de configuración CI/CD.
+    severity: ERROR
+    languages: [generic]
+    pattern: |
+      .*(?:base64|base32|xxd\s+-r|openssl\s+base64)\s+(?:-d|--decode).*(?:\|\s*(?:ba)?sh|\|\s*(?:/bin/)?bash|\|\s*eval|\$\s*\().*
+    message: |
+      Payload oculto en CI/CD detectado: Se está decodificando y ejecutando contenido codificado en Base64.
+      Este patrón se usa habitualmente para ocultar scripts maliciosos en definiciones de pipelines.
+
+      Revisa el contenido decodificado inmediatamente. Si no es un script autorizado y revisado,
+      trátalo como un posible compromiso de la cadena de suministro.
+    fix: |
+      1. Decodifica inmediatamente el payload e inspecciona su contenido.
+      2. Si el payload es malicioso, elimínalo y rota cualquier credencial expuesta durante la ejecución del pipeline.
+      3. Si el payload es legítimo, sustituye la forma codificada por un script claro y revisado almacenado en
+         una ubicación de confianza (ej: un script versionado con suma de verificación).
+      4. Considera usar listas de permisos (allow-lists) o revisiones obligatorias para cambios en workflows.
+    references:
+      - "https://github.com/cycode/ghas-blog/blob/main/content/posts/argocd-vulnerability.md"
+      - "https://www.cidersecurity.io/blog/research/argocd-vulnerability/"
+      - "https://aisecbox/blog/el-ataque-megalodon-de-teampcp-5561-repositorios-de-github-comprometidos-en-horas"
+
+  - id: ci-cd-hidden-payload-eval
+    name: "Payload oculto: eval con contenido ofuscado en pipelines CI/CD"
+    description: |
+      Detecta el uso de `eval` con contenido ofuscado o construido dinámicamente en ficheros
+      de pipelines CI/CD. `eval` puede usarse para ejecutar comandos ensamblados dinámicamente
+      que son difíciles de inspeccionar mediante análisis estático.
+
+      Esto es especialmente peligroso en contextos CI/CD donde el contenido evaluado puede provenir
+      de variables de entorno, secretos o fuentes externas que un atacante puede influenciar.
+    severity: WARNING
+    languages: [generic]
+    pattern: |
+      .*\beval\s+(?:\$|"|\$\{|\$\().*
+    message: |
+      Uso de 'eval' con sustitución de variables en pipeline CI/CD. Esto puede ejecutar comandos
+      ocultos o construidos dinámicamente que evaden el análisis estático.
+
+      Revisa el uso de eval para asegurar que el contenido evaluado proviene de una fuente de
+      confianza y no puede ser influenciado por actores externos.
+    fix: |
+      Sustituye eval por comandos explícitos y fijos. Si se requiere comportamiento dinámico,
+      utiliza scripts parametrizados o expansión de plantillas en lugar de eval.
+
+  - id: ci-cd-hidden-payload-curl-pipe
+    name: "Payload oculto: curl/wget con tubería a shell en pipelines CI/CD"
+    description: |
+      Detecta patrones donde se descarga contenido remoto y se envía directamente a un intérprete
+      de comandos (curl | bash, wget -O - | sh, etc.) en ficheros de pipelines CI/CD.
+
+      Este es un mecanismo común de distribución de malware y puertas traseras, ya que permite
+      a los atacantes ejecutar código arbitrario desde un servidor remoto durante la ejecución
+      del pipeline. Incluso las URLs legítimas pueden ser comprometidas.
+    severity: WARNING
+    languages: [generic]
+    pattern: |
+      .*(?:curl|wget)\s+(?:-[^\s]*\s)*\S+\s*(?:\||;).*(?:ba)?sh\b.*
+    message: |
+      Se está descargando contenido remoto y enviando directamente a un intérprete de comandos
+      en un pipeline CI/CD. Este patrón (curl/wget | bash/sh) se usa habitualmente para distribuir
+      y ejecutar payloads maliciosos.
+
+      Verifica que la URL remota es de confianza y que el contenido está fijado a una suma de
+      verificación conocida.
+    fix: |
+      1. Descarga el script a un fichero primero y verifica su suma de verificación contra un valor conocido.
+      2. Almacena los scripts revisados en tu repositorio en lugar de descargarlos en tiempo de ejecución.
+      3. Si la descarga remota es inevitable, fija la URL a una versión específica y verifica la integridad.
+
+  - id: ci-cd-hidden-payload-python-code
+    name: "Payload oculto: Ejecución inline de Python/Perl/Ruby con contenido codificado en CI/CD"
+    description: |
+      Detecta el uso de `python -c`, `perl -e` o `ruby -e` con payloads codificados en Base64/hex
+      o patrones sospechosos de eval/exec en ficheros de pipelines CI/CD.
+    severity: WARNING
+    languages: [generic]
+    pattern: |
+      .*(?:python(?:3)?\s+-c|perl\s+-e|ruby\s+-e).*(?:base64|decode|exec|eval|__import__|fromhex).*
+    message: |
+      Ejecución de script inline (python -c / perl -e / ruby -e) con posible codificación o funciones
+      de ejecución dinámica de código detectada en un fichero de pipeline CI/CD.
+
+      Este patrón puede usarse para ocultar lógica maliciosa que solo se vuelve visible en tiempo de ejecución.
+    fix: |
+      1. Decodifica y revisa el script inline para confirmar que es benigno y está autorizado.
+      2. Sustituye el código inline por un fichero de script correctamente versionado y revisado.
+      3. Si el payload implica acceso a credenciales o llamadas de red, rota los secretos afectados.
