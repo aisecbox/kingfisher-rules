@@ -1,0 +1,72 @@
+rules:
+  - id: AST1-exec
+    name: "Llamada exec() (AST1)"
+    description: "Uso directo de exec() de Python que permite ejecución arbitraria de código."
+    severity: ERROR
+    languages: [python]
+    pattern: '\bexec\s*\('
+    message: "Código Peligroso (AST1): Llamada a exec() detectada."
+    fix: "Evita exec(). Usa alternativas seguras como llamadas explícitas a funciones."
+
+  - id: AST2-eval
+    name: "Llamada eval() (AST2)"
+    description: "Uso directo de eval() de Python que evalúa expresiones arbitrarias."
+    severity: ERROR
+    languages: [python]
+    pattern: '\beval\s*\('
+    message: "Código Peligroso (AST2): Llamada a eval() detectada."
+    fix: "Evita eval(). Usa ast.literal_eval() para evaluación segura."
+
+  - id: AST3-dunder-import
+    name: "Importación Dinámica __import__() (AST3)"
+    description: "Carga dinámica de módulos mediante __import__() en tiempo de ejecución."
+    severity: WARNING
+    languages: [python]
+    pattern: '__import__\s*\('
+    message: "Código Peligroso (AST3): Importación dinámica mediante __import__() detectada."
+    fix: "Usa sentencias import estáticas o importlib con una lista blanca."
+
+  - id: AST4-subprocess
+    name: "Llamada subprocess (AST4)"
+    description: "Ejecución de comandos externos mediante el módulo subprocess."
+    severity: WARNING
+    languages: [python]
+    pattern: '\bsubprocess\.(run|Popen|call|check_output|check_call)\s*\('
+    message: "Código Peligroso (AST4): Llamada a subprocess detectada."
+    fix: "Usa equivalentes de la biblioteca estándar de Python. Si es necesario, usa shell=False con lista de argumentos."
+
+  - id: AST5-os-system
+    name: "os.system() / os.popen() (AST5)"
+    description: "Ejecución de comandos de shell mediante el módulo os."
+    severity: ERROR
+    languages: [python]
+    pattern: '\bos\.(system|popen)\s*\('
+    message: "Código Peligroso (AST5): Llamada a os.system() u os.popen() detectada."
+    fix: "Sustituye por subprocess.run([...], shell=False)."
+
+  - id: AST6-compile
+    name: "Llamada compile() (AST6)"
+    description: "compile() de Python creando objetos de código a partir de cadenas."
+    severity: WARNING
+    languages: [python]
+    pattern: '\bcompile\s*\('
+    message: "Código Peligroso (AST6): Llamada a compile() detectada."
+    fix: "Evita compile(). Asegura que el origen sea de una fuente confiable y fijada."
+
+  - id: AST7-dynamic-getattr
+    name: "getattr() Dinámico con Variable (AST7)"
+    description: "Acceso arbitrario a atributos mediante getattr() con nombre no literal."
+    severity: INFO
+    languages: [python]
+    pattern: '\bgetattr\s*\(\s*\w+\s*,\s*[a-zA-Z_]'
+    message: "Código Peligroso (AST7): getattr() dinámico con nombre de atributo variable detectado."
+    fix: "Usa getattr() solo con nombres de atributo como cadenas literales."
+
+  - id: AST8-exec-eval-chain
+    name: "Cadena de Ejecución Peligrosa (AST8)"
+    description: "exec/eval combinados con fuentes de datos dinámicas."
+    severity: ERROR
+    languages: [python]
+    pattern: '\b(exec|eval)\s*\(.*\b(base64|urllib|requests|urlopen|__import__|b64decode|compile|decode)\b'
+    message: "Código Peligroso (AST8): Cadena de ejecución peligrosa detectada."
+    fix: "Rompe la cadena de ejecución. Nunca combines exec/eval con fuentes dinámicas."

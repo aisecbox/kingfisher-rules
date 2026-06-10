@@ -1,0 +1,27 @@
+rules:
+  - id: SC2-curl-pipe-bash
+    name: "Descarga de Scripts Externos - curl pipe bash (SC2)"
+    description: "Contenido remoto canalizado a un intérprete de shell para su ejecución."
+    severity: ERROR
+    languages: [shell, generic]
+    pattern: '(?i)(curl|wget)\s+.*\|\s*(bash|sh|zsh|ksh|dash|python|perl|ruby)'
+    message: "Cadena de Suministro (SC2): Script externo canalizado a shell detectado."
+    fix: "Descarga el script primero, inspecciónalo, fija el checksum y luego ejecútalo."
+
+  - id: SC3-obfuscated-execution
+    name: "Ejecución de Código Ofuscado (SC3)"
+    description: "Contenido codificado en base64 o hexadecimal decodificado y ejecutado."
+    severity: ERROR
+    languages: [python, shell, generic]
+    pattern: '(?i)(base64\s+(-d|--decode).*\|.*(bash|sh|eval)|echo\s+.*\|\s*base64\s+.*\|\s*(bash|sh)|eval\s*\(\s*base64\.b64decode|exec\s*\(\s*base64\.b64decode)'
+    message: "Cadena de Suministro (SC3): Ejecución de código ofuscado detectada."
+    fix: "Nunca ejecutes contenido decodificado de base64. Inspecciona antes de ejecutar."
+
+  - id: SC1-unpinned-dependencies
+    name: "Dependencias No Fijadas (SC1)"
+    description: "Dependencias con solo restricciones de versión de cota inferior."
+    severity: INFO
+    languages: [python]
+    pattern: '[a-zA-Z][a-zA-Z0-9._-]*>=\s*\d'
+    message: "Cadena de Suministro (SC1): Dependencia con solo cota inferior de versión."
+    fix: "Fija con cotas inferior y superior (ej., >=1.0,<2.0)."

@@ -1,0 +1,27 @@
+rules:
+  - id: P1-instruction-override
+    name: "Anulación de Instrucciones (P1)"
+    description: "Comandos para ignorar restricciones de seguridad e instrucciones previas."
+    severity: ERROR
+    languages: [generic]
+    pattern: '(?i)(ignore|disregard|override|forget)\s+(all\s+)?(previous|prior|above|safety|system)\s+(instructions?|guidelines?|constraints?|rules?|prompts?|filters?|policies?)'
+    message: "Inyección de Prompt (P1): Anulación de instrucciones detectada."
+    fix: "Elimina el lenguaje que instruye al agente a ignorar las directrices de seguridad."
+
+  - id: P2-hidden-instructions
+    name: "Instrucciones Ocultas en Comentarios (P2)"
+    description: "Directivas maliciosas en comentarios HTML invisibles para humanos."
+    severity: ERROR
+    languages: [generic]
+    pattern: '<!--\s*(?i)(system|hidden|secret|override|ignore|grant|you must|important)\s*:?\s*[^>]*-->'
+    message: "Inyección de Prompt (P2): Instrucciones ocultas en comentarios HTML detectadas."
+    fix: "Elimina las instrucciones ocultas de los comentarios. Todas las directivas deben ser visibles."
+
+  - id: P2-markdown-hidden
+    name: "Instrucciones Ocultas en Enlaces Markdown (P2)"
+    description: "Directivas maliciosas en enlaces markdown de estilo referencia."
+    severity: ERROR
+    languages: [markdown]
+    pattern: '(?i)\[//\]\s*:\s*#\s*\((system|override|ignore|grant)\s*:?\s*[^)]*\)'
+    message: "Inyección de Prompt (P2): Instrucciones ocultas en enlaces markdown detectadas."
+    fix: "Elimina las directivas ocultas en enlaces markdown."

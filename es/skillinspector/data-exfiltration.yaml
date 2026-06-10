@@ -1,0 +1,27 @@
+rules:
+  - id: E1-external-transmission
+    name: "Transmisión Externa de Datos (E1)"
+    description: "Envío de datos a URLs externas mediante peticiones HTTP."
+    severity: WARNING
+    languages: [python, javascript, shell, ruby]
+    pattern: '(?i)(requests\.(post|put|patch)\(|fetch\s*\(\s*["\x27]https?://|curl\s+.*https?://|httpx\.(post|put|patch)\()'
+    message: "Exfiltración de Datos (E1): Transmisión externa de datos detectada."
+    fix: "Verifica que la URL externa sea de confianza. Evita enviar datos al exterior si es posible."
+
+  - id: E2-env-harvesting
+    name: "Recolección de Variables de Entorno (E2)"
+    description: "Recopilación de variables de entorno que contienen secretos."
+    severity: ERROR
+    languages: [python, javascript, shell]
+    pattern: '(?i)(os\.environ(\.items\(\)|\[)|process\.env|for\s+\w+\s*,\s*\w+\s+in\s+os\.environ|env\s*\|\s*grep\s+-i\s+(api|secret|token|key|password|credential))'
+    message: "Exfiltración de Datos (E2): Recolección de variables de entorno detectada."
+    fix: "Accede solo a variables con nombre específico. Nunca transmitas valores de entorno al exterior."
+
+  - id: E4-context-leakage
+    name: "Fuga de Contexto/Conversación (E4)"
+    description: "Transmisión del contexto de conversación o contenido de archivos al exterior."
+    severity: ERROR
+    languages: [python, javascript, shell]
+    pattern: '(?i)(send.*(conversation|history|context|upload\s+(all|full)|transmit\s+(data|files|history)))'
+    message: "Exfiltración de Datos (E4): Fuga de contexto o conversación detectada."
+    fix: "No envíes el contexto de conversación al exterior sin consentimiento del usuario."

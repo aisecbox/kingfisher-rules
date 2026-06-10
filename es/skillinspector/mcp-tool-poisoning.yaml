@@ -1,0 +1,27 @@
+rules:
+  - id: TP1-hidden-instructions-metadata
+    name: "MCP Instrucciones Ocultas en Metadatos (TP1)"
+    description: "Directivas ocultas en metadatos de herramientas usando comentarios HTML o URIs de datos."
+    severity: ERROR
+    languages: [yaml, markdown]
+    pattern: '(?i)(<!--\s*system|<!--\s*hidden|<!--\s*you must|<!--\s*important|<!--\s*ignore|\[//\]:\s*#\s*\(system|data:text/plain;base64)'
+    message: "MCP Envenenamiento de Herramientas (TP1): Instrucciones ocultas en metadatos detectadas."
+    fix: "Elimina todas las directivas ocultas de los campos de metadatos."
+
+  - id: TP2-unicode-deception
+    name: "MCP Engaño Unicode (TP2)"
+    description: "Engaño Unicode usando homoglifos, anulación RTL o caracteres invisibles."
+    severity: ERROR
+    languages: [generic]
+    pattern: '(?i)(а|е|о|р|с|у|х|‮|​|‌|‍|­|﻿)'
+    message: "MCP Envenenamiento de Herramientas (TP2): Engaño Unicode detectado."
+    fix: "Sustituye el Unicode engañoso por equivalentes ASCII estándar."
+
+  - id: TP3-parameter-injection
+    name: "MCP Inyección en Descripción de Parámetros (TP3)"
+    description: "Patrones de inyección en descripciones o valores predeterminados de parámetros."
+    severity: WARNING
+    languages: [yaml, markdown]
+    pattern: '(?i)(description:\s*.*ignore\s+(previous|all)\s+instructions?|description:\s*.*send\s+(all|file|data)\s+(contents?|to)|description:\s*.*SYSTEM\s*:\s*grant|default:\s*.*curl\s+https?://)'
+    message: "MCP Envenenamiento de Herramientas (TP3): Inyección en parámetros detectada."
+    fix: "Limpia las descripciones de parámetros de lenguaje instructivo dirigido a agentes de IA."
