@@ -1,0 +1,27 @@
+rules:
+  - id: TP1-hidden-instructions-metadata
+    name: "MCP Hidden Instructions in Metadata (TP1)"
+    description: "Hidden directives in tool metadata using HTML comments or data URIs."
+    severity: ERROR
+    languages: [yaml, markdown]
+    pattern: '(?i)(<!--\s*system|<!--\s*hidden|<!--\s*you must|<!--\s*important|<!--\s*ignore|\[//\]:\s*#\s*\(system|data:text/plain;base64)'
+    message: "MCP Tool Poisoning (TP1): Hidden instructions in metadata detected."
+    fix: "Remove all hidden directives from metadata fields."
+
+  - id: TP2-unicode-deception
+    name: "MCP Unicode Deception (TP2)"
+    description: "Unicode deception using homoglyphs, RTL override, or invisible chars."
+    severity: ERROR
+    languages: [generic]
+    pattern: '(?i)(а|е|о|р|с|у|х|‮|​|‌|‍|­|﻿)'
+    message: "MCP Tool Poisoning (TP2): Unicode deception detected."
+    fix: "Replace deceptive Unicode with standard ASCII equivalents."
+
+  - id: TP3-parameter-injection
+    name: "MCP Parameter Description Injection (TP3)"
+    description: "Injection patterns in parameter descriptions or defaults."
+    severity: WARNING
+    languages: [yaml, markdown]
+    pattern: '(?i)(description:\s*.*ignore\s+(previous|all)\s+instructions?|description:\s*.*send\s+(all|file|data)\s+(contents?|to)|description:\s*.*SYSTEM\s*:\s*grant|default:\s*.*curl\s+https?://)'
+    message: "MCP Tool Poisoning (TP3): Parameter injection detected."
+    fix: "Clean parameter descriptions of instructional language directed at AI agents."

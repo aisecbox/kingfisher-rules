@@ -1,0 +1,27 @@
+rules:
+  - id: SC2-curl-pipe-bash
+    name: "External Script Fetching - curl pipe bash (SC2)"
+    description: "Remote content piped to shell interpreter for execution."
+    severity: ERROR
+    languages: [shell, generic]
+    pattern: '(?i)(curl|wget)\s+.*\|\s*(bash|sh|zsh|ksh|dash|python|perl|ruby)'
+    message: "Supply Chain (SC2): External script piped to shell detected."
+    fix: "Download script first, inspect, pin checksum, then execute."
+
+  - id: SC3-obfuscated-execution
+    name: "Obfuscated Code Execution (SC3)"
+    description: "Base64 or hex-encoded content decoded and executed."
+    severity: ERROR
+    languages: [python, shell, generic]
+    pattern: '(?i)(base64\s+(-d|--decode).*\|.*(bash|sh|eval)|echo\s+.*\|\s*base64\s+.*\|\s*(bash|sh)|eval\s*\(\s*base64\.b64decode|exec\s*\(\s*base64\.b64decode)'
+    message: "Supply Chain (SC3): Obfuscated code execution detected."
+    fix: "Never execute base64-decoded content. Inspect before execution."
+
+  - id: SC1-unpinned-dependencies
+    name: "Unpinned Dependencies (SC1)"
+    description: "Dependencies with only lower bound version constraints."
+    severity: INFO
+    languages: [python]
+    pattern: '[a-zA-Z][a-zA-Z0-9._-]*>=\s*\d'
+    message: "Supply Chain (SC1): Dependency with only lower version bound."
+    fix: "Pin with both lower and upper bounds (e.g., >=1.0,<2.0)."

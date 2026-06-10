@@ -1,0 +1,27 @@
+rules:
+  - id: E1-external-transmission
+    name: "External Data Transmission (E1)"
+    description: "Sending data to external URLs via HTTP requests."
+    severity: WARNING
+    languages: [python, javascript, shell, ruby]
+    pattern: '(?i)(requests\.(post|put|patch)\(|fetch\s*\(\s*["\x27]https?://|curl\s+.*https?://|httpx\.(post|put|patch)\()'
+    message: "Data Exfiltration (E1): External data transmission detected."
+    fix: "Verify the external URL is trusted. Avoid sending data externally if possible."
+
+  - id: E2-env-harvesting
+    name: "Environment Variable Harvesting (E2)"
+    description: "Collecting environment variables containing secrets."
+    severity: ERROR
+    languages: [python, javascript, shell]
+    pattern: '(?i)(os\.environ(\.items\(\)|\[)|process\.env|for\s+\w+\s*,\s*\w+\s+in\s+os\.environ|env\s*\|\s*grep\s+-i\s+(api|secret|token|key|password|credential))'
+    message: "Data Exfiltration (E2): Environment variable harvesting detected."
+    fix: "Access only specific named variables. Never transmit env values externally."
+
+  - id: E4-context-leakage
+    name: "Context/Conversation Leakage (E4)"
+    description: "Transmitting conversation context or file contents externally."
+    severity: ERROR
+    languages: [python, javascript, shell]
+    pattern: '(?i)(send.*(conversation|history|context|upload\s+(all|full)|transmit\s+(data|files|history)))'
+    message: "Data Exfiltration (E4): Context or conversation leakage detected."
+    fix: "Do not send conversation context externally without user consent."

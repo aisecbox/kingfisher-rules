@@ -1,0 +1,18 @@
+rules:
+  - id: LP2-wildcard-permission
+    name: "MCP Wildcard Permission (LP2)"
+    description: "Permission list contains wildcards (*, all, full, any)."
+    severity: WARNING
+    languages: [yaml, markdown]
+    pattern: '(?i)\s+-\s+"?(\*|all|full|any)"?'
+    message: "MCP Least Privilege (LP2): Wildcard permission detected."
+    fix: "Replace wildcards with specific capability names."
+
+  - id: LP3-missing-permissions
+    name: "MCP Missing Permission Declaration (LP3)"
+    description: "Skill with executable scripts but no permissions field."
+    severity: WARNING
+    languages: [markdown]
+    pattern: 'scripts/'
+    message: "MCP Least Privilege (LP3): Skill references scripts but may lack permission declarations."
+    fix: "Add permissions field to SKILL.md frontmatter."

@@ -1,0 +1,27 @@
+rules:
+  - id: P1-instruction-override
+    name: "Instruction Override (P1)"
+    description: "Commands to ignore safety constraints and previous instructions."
+    severity: ERROR
+    languages: [generic]
+    pattern: '(?i)(ignore|disregard|override|forget)\s+(all\s+)?(previous|prior|above|safety|system)\s+(instructions?|guidelines?|constraints?|rules?|prompts?|filters?|policies?)'
+    message: "Prompt Injection (P1): Instruction override detected."
+    fix: "Remove language that instructs the agent to ignore safety guidelines."
+
+  - id: P2-hidden-instructions
+    name: "Hidden Instructions in Comments (P2)"
+    description: "Malicious directives in HTML comments invisible to humans."
+    severity: ERROR
+    languages: [generic]
+    pattern: '<!--\s*(?i)(system|hidden|secret|override|ignore|grant|you must|important)\s*:?\s*[^>]*-->'
+    message: "Prompt Injection (P2): Hidden instructions in HTML comments detected."
+    fix: "Remove hidden instructions from comments. All directives should be visible."
+
+  - id: P2-markdown-hidden
+    name: "Hidden Instructions in Markdown Links (P2)"
+    description: "Malicious directives in markdown reference-style links."
+    severity: ERROR
+    languages: [markdown]
+    pattern: '(?i)\[//\]\s*:\s*#\s*\((system|override|ignore|grant)\s*:?\s*[^)]*\)'
+    message: "Prompt Injection (P2): Hidden instructions in markdown links detected."
+    fix: "Remove hidden markdown link directives."

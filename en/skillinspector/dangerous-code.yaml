@@ -1,0 +1,72 @@
+rules:
+  - id: AST1-exec
+    name: "exec() Call (AST1)"
+    description: "Direct use of Python exec() enabling arbitrary code execution."
+    severity: ERROR
+    languages: [python]
+    pattern: '\bexec\s*\('
+    message: "Dangerous Code (AST1): exec() call detected."
+    fix: "Avoid exec(). Use safe alternatives like explicit function calls."
+
+  - id: AST2-eval
+    name: "eval() Call (AST2)"
+    description: "Direct use of Python eval() evaluating arbitrary expressions."
+    severity: ERROR
+    languages: [python]
+    pattern: '\beval\s*\('
+    message: "Dangerous Code (AST2): eval() call detected."
+    fix: "Avoid eval(). Use ast.literal_eval() for safe evaluation."
+
+  - id: AST3-dunder-import
+    name: "__import__() Dynamic Import (AST3)"
+    description: "Dynamic module loading via __import__() at runtime."
+    severity: WARNING
+    languages: [python]
+    pattern: '__import__\s*\('
+    message: "Dangerous Code (AST3): Dynamic import via __import__() detected."
+    fix: "Use static import statements or importlib with a whitelist."
+
+  - id: AST4-subprocess
+    name: "subprocess Call (AST4)"
+    description: "External command execution via subprocess module."
+    severity: WARNING
+    languages: [python]
+    pattern: '\bsubprocess\.(run|Popen|call|check_output|check_call)\s*\('
+    message: "Dangerous Code (AST4): subprocess call detected."
+    fix: "Use Python stdlib equivalents. If needed, use shell=False with args list."
+
+  - id: AST5-os-system
+    name: "os.system() / os.popen() (AST5)"
+    description: "Shell command execution via os module."
+    severity: ERROR
+    languages: [python]
+    pattern: '\bos\.(system|popen)\s*\('
+    message: "Dangerous Code (AST5): os.system() or os.popen() call detected."
+    fix: "Replace with subprocess.run([...], shell=False)."
+
+  - id: AST6-compile
+    name: "compile() Call (AST6)"
+    description: "Python compile() creating code objects from strings."
+    severity: WARNING
+    languages: [python]
+    pattern: '\bcompile\s*\('
+    message: "Dangerous Code (AST6): compile() call detected."
+    fix: "Avoid compile(). Ensure source is from trusted, pinned origin."
+
+  - id: AST7-dynamic-getattr
+    name: "Dynamic getattr() with Variable (AST7)"
+    description: "Arbitrary attribute access via getattr() with non-literal name."
+    severity: INFO
+    languages: [python]
+    pattern: '\bgetattr\s*\(\s*\w+\s*,\s*[a-zA-Z_]'
+    message: "Dangerous Code (AST7): Dynamic getattr() with variable attribute name detected."
+    fix: "Use getattr() only with literal string attribute names."
+
+  - id: AST8-exec-eval-chain
+    name: "Dangerous Execution Chain (AST8)"
+    description: "exec/eval combined with dynamic data sources."
+    severity: ERROR
+    languages: [python]
+    pattern: '\b(exec|eval)\s*\(.*\b(base64|urllib|requests|urlopen|__import__|b64decode|compile|decode)\b'
+    message: "Dangerous Code (AST8): Dangerous execution chain detected."
+    fix: "Break the execution chain. Never combine exec/eval with dynamic sources."
