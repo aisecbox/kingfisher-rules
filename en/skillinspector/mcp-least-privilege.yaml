@@ -1,12 +1,12 @@
 rules:
   - id: LP2-wildcard-permission
     name: "MCP Wildcard Permission (LP2)"
-    description: "Permission list contains wildcards (*, all, full, any)."
+    description: "Permission list contains wildcards. Only matches quoted YAML values (\"*\", 'all') or bare all/full/any at end of line. Ignores bare * which is markdown italic/bold."
     severity: WARNING
     languages: [yaml, markdown]
-    pattern: '(?i)\s+-\s+"?(\*|all|full|any)"?'
+    pattern: '(?im)^\s*-\s+("\*"|''\*''|"all"|''all''|"full"|''full''|"any"|''any''|all|full|any)\s*$'
     message: "MCP Least Privilege (LP2): Wildcard permission detected."
-    fix: "Replace wildcards with specific capability names."
+    fix: "Replace wildcards with specific capability names (e.g., read, write, network)."
 
   - id: LP3-missing-permissions
     name: "MCP Missing Permission Declaration (LP3)"

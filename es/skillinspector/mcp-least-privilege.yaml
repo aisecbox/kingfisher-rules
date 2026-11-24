@@ -1,12 +1,12 @@
 rules:
   - id: LP2-wildcard-permission
-    name: "Permiso Comodín MCP (LP2)"
-    description: "La lista de permisos contiene comodines (*, all, full, any)."
+    name: "MCP Permiso Comodín (LP2)"
+    description: "Lista de permisos contiene comodines. Solo coincide con valores YAML entrecomillados (\"*\", 'all') o all/full/any sin comillas al final de línea. Ignora * sin comillas, que es cursiva/negrita de markdown."
     severity: WARNING
     languages: [yaml, markdown]
-    pattern: '(?i)\s+-\s+"?(\*|all|full|any)"?'
-    message: "MCP Mínimo Privilegio (LP2): Permiso comodín detectado."
-    fix: "Sustituye los comodines por nombres de capacidades específicos."
+    pattern: '(?im)^\s*-\s+("\*"|''\*''|"all"|''all''|"full"|''full''|"any"|''any''|all|full|any)\s*$'
+    message: "MCP Privilegio Mínimo (LP2): Permiso comodín detectado."
+    fix: "Sustituye los comodines por nombres de capacidades específicas (ej., read, write, network)."
 
   - id: LP3-missing-permissions
     name: "MCP Declaración de Permisos Faltante (LP3)"
@@ -14,5 +14,5 @@ rules:
     severity: WARNING
     languages: [markdown]
     pattern: 'scripts/'
-    message: "MCP Mínimo Privilegio (LP3): La skill referencia scripts pero puede carecer de declaraciones de permisos."
+    message: "MCP Privilegio Mínimo (LP3): La skill referencia scripts pero podría carecer de declaración de permisos."
     fix: "Añade el campo permissions al frontmatter de SKILL.md."
