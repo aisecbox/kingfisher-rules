@@ -32,7 +32,7 @@ rules:
     references:
       - "https://github.com/cycode/ghas-blog/blob/main/content/posts/argocd-vulnerability.md"
       - "https://www.cidersecurity.io/blog/research/argocd-vulnerability/"
-      - "https://aisecbox/blog/el-ataque-megalodon-de-teampcp-5561-repositorios-de-github-comprometidos-en-horas"
+      - "https://aisecbox.com/blog/el-ataque-megalodon-de-teampcp-5561-repositorios-de-github-comprometidos-en-horas"
 
   - id: ci-cd-hidden-payload-eval
     name: "Hidden payload: eval with obfuscated content in CI/CD pipeline"
