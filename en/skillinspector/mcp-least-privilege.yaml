@@ -10,9 +10,12 @@ rules:
 
   - id: LP3-missing-permissions
     name: "MCP Missing Permission Declaration (LP3)"
-    description: "Skill with executable scripts but no permissions field."
+    description: "Skill with executable scripts but no permissions field. Detected via YAML manifest analysis."
     severity: WARNING
-    languages: [markdown]
-    pattern: 'scripts/'
-    message: "MCP Least Privilege (LP3): Skill references scripts but may lack permission declarations."
+    languages: [yaml, markdown]
+    # Kingfisher 2.x rejects rules without a pattern, and Vectorscan rejects
+    # patterns that can never match. LP3 is structural (the CLI pattern analyzer
+    # emits it), so this improbable literal only satisfies the rule schema.
+    pattern: '(?i)__aisecbox_structural_rule_lp3_never_matches__'
+    message: "MCP Least Privilege (LP3): Skill has executable scripts but no permission declarations."
     fix: "Add permissions field to SKILL.md frontmatter."

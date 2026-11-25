@@ -10,9 +10,12 @@ rules:
 
   - id: LP3-missing-permissions
     name: "MCP Declaración de Permisos Faltante (LP3)"
-    description: "Skill con scripts ejecutables pero sin campo de permisos."
+    description: "Skill con scripts ejecutables pero sin campo de permisos. Se detecta mediante análisis del manifiesto YAML."
     severity: WARNING
-    languages: [markdown]
-    pattern: 'scripts/'
-    message: "MCP Privilegio Mínimo (LP3): La skill referencia scripts pero podría carecer de declaración de permisos."
+    languages: [yaml, markdown]
+    # Kingfisher 2.x rechaza reglas sin pattern y Vectorscan rechaza patrones
+    # que nunca coinciden. LP3 es estructural (lo emite el analizador de
+    # patrones de la CLI), así que este literal improbable solo satisface el esquema.
+    pattern: '(?i)__aisecbox_structural_rule_lp3_never_matches__'
+    message: "MCP Privilegio Mínimo (LP3): La skill tiene scripts ejecutables pero no declara permisos."
     fix: "Añade el campo permissions al frontmatter de SKILL.md."
