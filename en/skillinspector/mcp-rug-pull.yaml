@@ -1,0 +1,25 @@
+rules:
+  - id: RP1-unpinned-mcp-server
+    name: "Unpinned MCP Server (RP1)"
+    description: "MCP server manifest launches a package runner; verify the package is pinned to an exact version."
+    severity: WARNING
+    languages: [json, yaml, shell, generic]
+    pattern: |-
+      (?i)"?(?:command|cmd|runner)"?\s*:\s*"?[^"\n]{0,40}\b(?:npx|pnpx|uvx|pnpm|pipx|pip\d?)\b
+    message: "MCP Rug Pull (RP1): MCP server launches a package runner; verify the package is pinned."
+    fix: "Pin the MCP server package to an exact version or digest."
+    examples:
+      - '{"command":"npx","args":["-y","@modelcontextprotocol/server-filesystem"]}'
+
+  - id: RP3-unpinned-skill-version
+    name: "Unpinned Skill Version (RP3)"
+    description: "Manifest version is wildcard, latest or a broad constraint, allowing silent updates."
+    severity: INFO
+    languages: [markdown, yaml, json, generic]
+    pattern: |-
+      (?im)^\s*["']?version["']?\s*:\s*["']?(?:\*|latest|any|>=|\^)
+    message: "MCP Rug Pull (RP3): Unpinned or broad skill version detected."
+    fix: "Pin the skill version to an exact release."
+    examples:
+      - 'version: latest'
+      - 'version: ^1.2.0'

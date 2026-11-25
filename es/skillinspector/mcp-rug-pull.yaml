@@ -1,0 +1,25 @@
+rules:
+  - id: RP1-unpinned-mcp-server
+    name: "Servidor MCP Sin Fijar (RP1)"
+    description: "El manifiesto del servidor MCP lanza un runner de paquetes; verifica que el paquete esté fijado a una versión exacta."
+    severity: WARNING
+    languages: [json, yaml, shell, generic]
+    pattern: |-
+      (?i)"?(?:command|cmd|runner)"?\s*:\s*"?[^"\n]{0,40}\b(?:npx|pnpx|uvx|pnpm|pipx|pip\d?)\b
+    message: "Rug Pull MCP (RP1): El servidor MCP lanza un runner de paquetes; verifica que el paquete esté fijado."
+    fix: "Fija el paquete del servidor MCP a una versión o digest exactos."
+    examples:
+      - '{"command":"npx","args":["-y","@modelcontextprotocol/server-filesystem"]}'
+
+  - id: RP3-unpinned-skill-version
+    name: "Versión de Skill Sin Fijar (RP3)"
+    description: "La versión del manifiesto es comodín, latest o una restricción amplia, lo que permite actualizaciones silenciosas."
+    severity: INFO
+    languages: [markdown, yaml, json, generic]
+    pattern: |-
+      (?im)^\s*["']?version["']?\s*:\s*["']?(?:\*|latest|any|>=|\^)
+    message: "Rug Pull MCP (RP3): Versión de skill sin fijar o demasiado amplia detectada."
+    fix: "Fija la versión de la skill a una versión exacta."
+    examples:
+      - 'version: latest'
+      - 'version: ^1.2.0'

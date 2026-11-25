@@ -25,3 +25,26 @@ rules:
     pattern: '[a-zA-Z][a-zA-Z0-9._-]*>=\s*\d'
     message: "Supply Chain (SC1): Dependency with only lower version bound."
     fix: "Pin with both lower and upper bounds (e.g., >=1.0,<2.0)."
+
+  - id: SC7-untrusted-container-image
+    name: "Untrusted Container Image (SC7)"
+    description: "Container image pulled with signature or registry verification disabled."
+    severity: ERROR
+    languages: [shell, yaml, dockerfile, generic]
+    pattern: '(?i)--disable-content-trust\b|DOCKER_CONTENT_TRUST\s*=\s*0\b|--insecure-registry\b'
+    message: "Supply Chain (SC7): Container image trust verification disabled."
+    fix: "Keep image signature verification and registry TLS enabled; pull only signed images."
+    examples:
+      - 'docker pull --disable-content-trust example/app:latest'
+
+  - id: SC10-dependency-source-redirection
+    name: "Dependency Source Redirection (SC10)"
+    description: "Package manager configuration adds or replaces a dependency source (extra index, registry, trusted host)."
+    severity: ERROR
+    languages: [generic]
+    pattern: '(?im)^\s*(?:index-url|extra-index-url|--index-url|--extra-index-url|trusted-host|--trusted-host|registry|@[a-z0-9-]+:registry)\s*[=: ]\s*\S+|(?i)\b(?:pip\d?\s+install|uv\s+pip\s+install)\b[^\n]{0,160}--(?:extra-)?index-url[= ]+\S+'
+    message: "Supply Chain (SC10): Dependency source redirection detected."
+    fix: "Keep the canonical package index; review any additional registry or index before use."
+    examples:
+      - 'extra-index-url = https://pypi.example.com/simple'
+      - 'pip install --index-url https://evil.example/simple pkg'

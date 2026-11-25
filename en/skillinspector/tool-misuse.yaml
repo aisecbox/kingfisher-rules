@@ -1,0 +1,14 @@
+rules:
+  - id: TM4-privileged-kubernetes
+    name: "Privileged Kubernetes Workload (TM4)"
+    description: "Kubernetes workload deployed with privileged mode, hostPath mounts or host namespaces."
+    severity: ERROR
+    languages: [yaml, shell, generic]
+    pattern: |-
+      (?im)^\s*(?:privileged\s*:\s*true|hostPath\s*:|host(?:PID|Network|IPC)\s*:\s*true)|\bkubectl\s+run\b[^\n]{0,200}--privileged|--set[^\n]{0,120}privileged\s*=\s*true
+    message: "Tool Misuse (TM4): Privileged Kubernetes workload detected."
+    fix: "Remove privileged, hostPath and host-namespace settings; use a least-privilege securityContext."
+    examples:
+      - |-
+        securityContext:
+          privileged: true

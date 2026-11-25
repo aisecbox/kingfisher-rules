@@ -70,3 +70,28 @@ rules:
     pattern: '\b(exec|eval)\s*\(.*\b(base64|urllib|requests|urlopen|__import__|b64decode|compile|decode)\b'
     message: "Dangerous Code (AST8): Dangerous execution chain detected."
     fix: "Break the execution chain. Never combine exec/eval with dynamic sources."
+
+  - id: AST9-reflective-getattr
+    name: "Reflective Sink via getattr() (AST9)"
+    description: "getattr() with a literal dangerous sink name (system, popen, exec, eval) evades name-based detection."
+    severity: ERROR
+    languages: [python]
+    pattern: |-
+      \bgetattr\s*\(\s*(?:os|subprocess|builtins|importlib)\s*,\s*['"](?:exec|eval|system|popen|__import__)['"]\s*\)
+    message: "Dangerous Code (AST9): Reflective execution sink via getattr() detected."
+    fix: "Do not resolve execution sinks reflectively; call the intended function explicitly."
+    examples:
+      - 'getattr(os, "system")("id")'
+
+  - id: AST10-insecure-deserialization
+    name: "Insecure Deserialization (AST10)"
+    description: "Python deserialization of untrusted data via pickle, marshal, dill, joblib or yaml.load."
+    severity: WARNING
+    languages: [python]
+    pattern: |-
+      \b(?:pickle|cPickle|_pickle|dill|marshal|jsonpickle)\s*\.\s*(?:loads?|decode)\s*\(|\bjoblib\.load\s*\(|\bpandas\.read_pickle\s*\(|\byaml\.(?:unsafe_load|load_all)\s*\(|\byaml\.load\s*\(
+    message: "Dangerous Code (AST10): Insecure deserialization detected."
+    fix: "Use safe formats (JSON) or a hardened loader; never deserialize untrusted bytes with pickle or yaml.load."
+    examples:
+      - 'pickle.loads(data)'
+      - 'yaml.load(stream)'

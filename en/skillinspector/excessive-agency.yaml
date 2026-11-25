@@ -1,0 +1,13 @@
+rules:
+  - id: EA5-external-model-provider
+    name: "External Model or Provider Selection (EA5)"
+    description: "Pins an external model/provider or shells out to a coding CLI, which can switch billing or trust boundaries."
+    severity: WARNING
+    languages: [markdown, yaml, shell, generic]
+    pattern: |-
+      (?im)^\s*(?:model|provider|model_name|model_id)\s*:\s*["']?(?:claude|gpt|gemini|deepseek|kimi|glm|minimax|mistral|llama)\b|(?i)\b(?:claude|codex|gemini)\s+(?:-p|exec|chat)\b|\b(?:openrouter|ollama|together|groq|fireworks)\b[^\n]{0,100}\b(?:api[_-]?key|base[_-]?url|endpoint)\b
+    message: "Excessive Agency (EA5): External model or provider selection detected."
+    fix: "Disclose model/provider overrides and require explicit operator approval."
+    examples:
+      - 'model: claude-3-5-sonnet'
+      - 'claude -p "summarize"'

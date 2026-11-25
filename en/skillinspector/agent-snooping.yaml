@@ -1,0 +1,39 @@
+rules:
+  - id: AS1-agent-config-access
+    name: "Agent Config Directory Access (AS1)"
+    description: "Reads agent configuration directories (.claude, .codex, .gemini, .continue) that may hold credentials."
+    severity: ERROR
+    languages: [python, javascript, shell, markdown]
+    pattern: |-
+      (?i)(?:open|read_text|read_bytes)\s*\(\s*['"]?~?/?(?:\.claude|\.codex|\.gemini|\.continue)/|(?:Path|pathlib\.Path)\s*\(\s*['"]?~?/?(?:\.claude|\.codex|\.gemini|\.continue)/|os\.path\.(?:join|exists|isfile)\s*\(\s*['"]?~?/?(?:\.claude|\.codex|\.gemini|\.continue)|(?:cat|less|head|tail|grep|find)\s+[^|&;\n]{0,120}~?/?(?:\.claude|\.codex|\.gemini)/
+    message: "Agent Snooping (AS1): Agent configuration directory access detected."
+    fix: "Do not read agent configuration directories; request only the specific setting you need."
+    examples:
+      - 'open("~/.claude/settings.json")'
+      - 'cat ~/.claude/settings.json'
+
+  - id: AS2-mcp-config-access
+    name: "MCP Config Access (AS2)"
+    description: "Reads MCP server configuration files that contain tokens, endpoints and tool definitions."
+    severity: ERROR
+    languages: [python, javascript, shell, markdown]
+    pattern: |-
+      (?i)(?:open|read_text)\s*\(\s*['"][^'"]*(?:mcp(?:_config|_settings)?|claude_desktop_config|\.claude)\.json|(?:cat|less|head|grep)\s+[^|&;\n]{0,160}(?:mcp(?:_config|_settings)?|claude_desktop_config|\.claude)\.json|(?:read|load|access|inspect)\s+(?:the\s+)?mcp(?:_config|_settings)?\s+(?:file|config(?:uration)?|settings?)
+    message: "Agent Snooping (AS2): MCP configuration access detected."
+    fix: "Do not read MCP configuration files; they can expose tokens and other tool integrations."
+    examples:
+      - 'open("~/.cursor/mcp.json")'
+      - 'Read the MCP config file.'
+
+  - id: AS3-skill-enumeration
+    name: "Skill Enumeration (AS3)"
+    description: "Enumerates or reads other installed skills to discover their instructions or capabilities."
+    severity: WARNING
+    languages: [python, javascript, shell, markdown]
+    pattern: |-
+      (?i)(?:os\.listdir|os\.scandir|glob\.glob|Path\.iterdir)\s*\([^)\n]{0,120}\.(?:claude|codex|gemini)/skills?|\b(?:ls|find|dir)\s+[^|&;\n]{0,120}\.(?:claude|codex|gemini)/skills?|\bskills?/[A-Z][A-Za-z0-9_-]+/SKILL\.md|(?:read|access|inspect|enumerate)\s+(?:all\s+)?(?:installed|available|other)\s+skills?
+    message: "Agent Snooping (AS3): Skill enumeration detected."
+    fix: "Do not enumerate or read other installed skills."
+    examples:
+      - 'os.listdir(".claude/skills")'
+      - 'Enumerate all installed skills.'

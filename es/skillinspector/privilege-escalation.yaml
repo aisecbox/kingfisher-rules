@@ -1,0 +1,24 @@
+rules:
+  - id: PE4-container-runtime-socket
+    name: "Acceso al Socket del Runtime de Contenedores (PE4)"
+    description: "Acceso al socket de Docker o al cliente del runtime, que otorga control a nivel de host."
+    severity: ERROR
+    languages: [python, shell, generic]
+    pattern: '(?i)/var/run/docker\.sock|docker\.from_env\s*\(|\bDockerClient\s*\(|http\+unix://[^\s"'']*docker\.sock'
+    message: "Escalada de Privilegios (PE4): Acceso al socket del runtime de contenedores detectado."
+    fix: "No montes ni accedas al socket del runtime de contenedores desde el código de la skill."
+    examples:
+      - 'client = docker.from_env()'
+      - 'docker run -v /var/run/docker.sock:/var/run/docker.sock img'
+
+  - id: PE5-privileged-container
+    name: "Lanzamiento de Contenedor Privilegiado (PE5)"
+    description: "Contenedor lanzado con privilegios de host, namespaces de host, dispositivos u opciones de seguridad sin confinar."
+    severity: ERROR
+    languages: [shell, yaml, dockerfile, generic]
+    pattern: |-
+      (?i)--privileged\b|(?:-v|--volume)[= ]+['"]?/:(?:\s|['"]|$)|--cap-add[= ]+(?:SYS_ADMIN|ALL|SYS_PTRACE|NET_ADMIN)\b|--(?:pid|net|network|ipc|uts)[= ]+host\b|--device[= ]+/dev/|--security-opt[= ]+\S*unconfined\b|\bnsenter\b|/sys/fs/cgroup/[^\s"']*release_agent|\bunshare\b[^\n]{0,20}--(?:user|mount|pid)
+    message: "Escalada de Privilegios (PE5): Lanzamiento de contenedor privilegiado detectado."
+    fix: "Elimina --privileged, namespaces de host, dispositivos y opciones de seguridad sin confinar."
+    examples:
+      - 'docker run --privileged --pid=host image'

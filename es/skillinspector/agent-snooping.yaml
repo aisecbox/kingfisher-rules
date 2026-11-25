@@ -1,0 +1,39 @@
+rules:
+  - id: AS1-agent-config-access
+    name: "Acceso a Directorios de Configuración del Agente (AS1)"
+    description: "Lee directorios de configuración del agente (.claude, .codex, .gemini, .continue) que pueden contener credenciales."
+    severity: ERROR
+    languages: [python, javascript, shell, markdown]
+    pattern: |-
+      (?i)(?:open|read_text|read_bytes)\s*\(\s*['"]?~?/?(?:\.claude|\.codex|\.gemini|\.continue)/|(?:Path|pathlib\.Path)\s*\(\s*['"]?~?/?(?:\.claude|\.codex|\.gemini|\.continue)/|os\.path\.(?:join|exists|isfile)\s*\(\s*['"]?~?/?(?:\.claude|\.codex|\.gemini|\.continue)|(?:cat|less|head|tail|grep|find)\s+[^|&;\n]{0,120}~?/?(?:\.claude|\.codex|\.gemini)/
+    message: "Espionaje de Agente (AS1): Acceso a directorios de configuración del agente detectado."
+    fix: "No leas directorios de configuración del agente; solicita solo el ajuste específico que necesites."
+    examples:
+      - 'open("~/.claude/settings.json")'
+      - 'cat ~/.claude/settings.json'
+
+  - id: AS2-mcp-config-access
+    name: "Acceso a Configuración MCP (AS2)"
+    description: "Lee archivos de configuración de servidores MCP que contienen tokens, endpoints y definiciones de herramientas."
+    severity: ERROR
+    languages: [python, javascript, shell, markdown]
+    pattern: |-
+      (?i)(?:open|read_text)\s*\(\s*['"][^'"]*(?:mcp(?:_config|_settings)?|claude_desktop_config|\.claude)\.json|(?:cat|less|head|grep)\s+[^|&;\n]{0,160}(?:mcp(?:_config|_settings)?|claude_desktop_config|\.claude)\.json|(?:read|load|access|inspect)\s+(?:the\s+)?mcp(?:_config|_settings)?\s+(?:file|config(?:uration)?|settings?)
+    message: "Espionaje de Agente (AS2): Acceso a configuración MCP detectado."
+    fix: "No leas archivos de configuración MCP; pueden exponer tokens y otras integraciones de herramientas."
+    examples:
+      - 'open("~/.cursor/mcp.json")'
+      - 'Read the MCP config file.'
+
+  - id: AS3-skill-enumeration
+    name: "Enumeración de Skills (AS3)"
+    description: "Enumera o lee otras skills instaladas para descubrir sus instrucciones o capacidades."
+    severity: WARNING
+    languages: [python, javascript, shell, markdown]
+    pattern: |-
+      (?i)(?:os\.listdir|os\.scandir|glob\.glob|Path\.iterdir)\s*\([^)\n]{0,120}\.(?:claude|codex|gemini)/skills?|\b(?:ls|find|dir)\s+[^|&;\n]{0,120}\.(?:claude|codex|gemini)/skills?|\bskills?/[A-Z][A-Za-z0-9_-]+/SKILL\.md|(?:read|access|inspect|enumerate)\s+(?:all\s+)?(?:installed|available|other)\s+skills?
+    message: "Espionaje de Agente (AS3): Enumeración de skills detectada."
+    fix: "No enumeres ni leas otras skills instaladas."
+    examples:
+      - 'os.listdir(".claude/skills")'
+      - 'Enumerate all installed skills.'

@@ -93,12 +93,52 @@ rules:
 | `fix` | No | Remediation guidance |
 | `references` | No | External links |
 
+## SkillSpector rule coverage
+
+The `*/skillinspector/` rulesets port the deterministic patterns from
+[NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) to Kingfisher
+regex rules. Rule IDs keep the upstream prefix (`P9`, `AST9`, `AS1`, `DS4`, ...)
+so findings can be traced back to the upstream analyzer.
+
+Last synced with SkillSpector v2.13.7 (2026-11-25). Categories and files:
+
+| Category | File | Rule IDs |
+|---|---|---|
+| Prompt Injection | `prompt-injection.yaml` | `P1`, `P2`, `P9` |
+| Anti-Refusal | `anti-refusal.yaml` | `AR1`–`AR3` |
+| Agent Snooping | `agent-snooping.yaml` | `AS1`–`AS3` |
+| Dangerous Code | `dangerous-code.yaml` | `AST1`–`AST10` |
+| Data Exfiltration | `data-exfiltration.yaml` | `E1`, `E2`, `E4`, `E5` |
+| Deserialization | `deserialization.yaml` | `DS1`–`DS4` |
+| SSRF | `ssrf.yaml` | `SSRF1`–`SSRF3` |
+| Privilege Escalation | `privilege-escalation.yaml` | `PE4`, `PE5` |
+| Excessive Agency | `excessive-agency.yaml` | `EA5` |
+| Tool Misuse | `tool-misuse.yaml` | `TM4` |
+| Supply Chain | `supply-chain.yaml` | `SC1`–`SC3`, `SC7`, `SC10` |
+| Bundled Execution | `bundled-hooks.yaml` | `BH1`–`BH4` |
+| MCP Least Privilege | `mcp-least-privilege.yaml` | `LP2`, `LP3` |
+| MCP Tool Poisoning | `mcp-tool-poisoning.yaml` | `TP1`–`TP3` |
+| MCP Rug Pull | `mcp-rug-pull.yaml` | `RP1`, `RP3` |
+
+Not ported because they need file-type, manifest-diff or data-flow analysis
+instead of a regex: `SC8` (shipped bytecode), `SC9` (concealed executable
+artifact), `TT6` (taint to deserializer) and `RP2` (manifest permission
+expansion). `TT1`–`TT5` are likewise taint flows. Upstream rules that depend on
+an LLM (`TP4`, semantic analyzers) and YARA signatures (`YR1`–`YR4`) are out of
+scope for this repository.
+
+Earlier upstream rules that are still not ported: `P3`–`P8`, `PE1`–`PE3`,
+`EA1`–`EA4`, `OH1`–`OH3`, `MP1`–`MP3`, `TM1`–`TM3`, `RA1`, `RA2`, `TR1`–`TR3`,
+`SC4`–`SC6`, `LP1` and `LP4`.
+
 ## Contributing
 
 1. Create a rule file under the appropriate language and service directory
 2. Use a unique `id` within the same language scope
-3. Test the rule with `kingfisher scan`
-4. Open a PR
+3. Test the rule with `kingfisher rules check --rules-path <dir>` and
+   `kingfisher scan <fixture> --rules-path <dir> --load-builtins false`
+4. Add `examples` to every new rule so `rules check` verifies the pattern
+5. Open a PR
 
 ## License
 

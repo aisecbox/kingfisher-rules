@@ -1,0 +1,45 @@
+rules:
+  - id: DS1-php-object-injection
+    name: "PHP Object Injection (DS1)"
+    description: "PHP unserialize() on untrusted input enables object injection and code execution."
+    severity: ERROR
+    languages: [php]
+    pattern: '\bunserialize\s*\([^)\n]{0,120}\$[A-Za-z_]'
+    message: "Insecure Deserialization (DS1): unserialize() detected."
+    fix: "Use json_decode() or another data-only format instead of unserialize()."
+    examples:
+      - 'unserialize($data);'
+
+  - id: DS2-ruby-marshal
+    name: "Ruby Marshal Deserialization (DS2)"
+    description: "Ruby Marshal.load/restore reconstructs arbitrary objects from untrusted data."
+    severity: ERROR
+    languages: [ruby]
+    pattern: '\bMarshal\s*\.\s*(?:load|restore)\b'
+    message: "Insecure Deserialization (DS2): Marshal deserialization detected."
+    fix: "Use JSON or another data-only format; Marshal deserialization of untrusted data enables code execution."
+    examples:
+      - 'Marshal.load(params[:data])'
+
+  - id: DS3-ruby-yaml
+    name: "Unsafe Ruby YAML Deserialization (DS3)"
+    description: "Ruby YAML/Psych/Oj load can instantiate arbitrary objects from untrusted YAML or JSON."
+    severity: WARNING
+    languages: [ruby]
+    pattern: '\b(?:YAML|Psych)\s*\.\s*load\s*\(|\bOj\s*\.\s*load\s*\('
+    message: "Insecure Deserialization (DS3): Unsafe YAML deserialization detected."
+    fix: "Use YAML.safe_load or Psych.safe_load for untrusted input."
+    examples:
+      - 'YAML.load(user_input)'
+
+  - id: DS4-javascript-deserialization
+    name: "Unsafe JavaScript Deserialization (DS4)"
+    description: "node-serialize, serialize-to-js or funcster can evaluate embedded functions during deserialization."
+    severity: ERROR
+    languages: [javascript]
+    pattern: |-
+      require\(\s*['"](?:node-serialize|serialize-to-js|funcster)['"]\s*\)|\.unserialize\s*\(
+    message: "Insecure Deserialization (DS4): Unsafe JavaScript deserialization detected."
+    fix: "Use JSON.parse() for untrusted data; never deserialize executable serialization formats."
+    examples:
+      - "require('node-serialize')"

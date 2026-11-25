@@ -1,0 +1,45 @@
+rules:
+  - id: DS1-php-object-injection
+    name: "Inyección de Objetos PHP (DS1)"
+    description: "unserialize() de PHP sobre entrada no confiable permite inyección de objetos y ejecución de código."
+    severity: ERROR
+    languages: [php]
+    pattern: '\bunserialize\s*\([^)\n]{0,120}\$[A-Za-z_]'
+    message: "Deserialización Insegura (DS1): unserialize() detectado."
+    fix: "Usa json_decode() u otro formato de solo datos en lugar de unserialize()."
+    examples:
+      - 'unserialize($data);'
+
+  - id: DS2-ruby-marshal
+    name: "Deserialización Marshal de Ruby (DS2)"
+    description: "Marshal.load/restore de Ruby reconstruye objetos arbitrarios a partir de datos no confiables."
+    severity: ERROR
+    languages: [ruby]
+    pattern: '\bMarshal\s*\.\s*(?:load|restore)\b'
+    message: "Deserialización Insegura (DS2): Deserialización Marshal detectada."
+    fix: "Usa JSON u otro formato de solo datos; la deserialización Marshal de datos no confiables permite ejecución de código."
+    examples:
+      - 'Marshal.load(params[:data])'
+
+  - id: DS3-ruby-yaml
+    name: "Deserialización YAML Insegura en Ruby (DS3)"
+    description: "YAML/Psych/Oj load de Ruby puede instanciar objetos arbitrarios a partir de YAML o JSON no confiables."
+    severity: WARNING
+    languages: [ruby]
+    pattern: '\b(?:YAML|Psych)\s*\.\s*load\s*\(|\bOj\s*\.\s*load\s*\('
+    message: "Deserialización Insegura (DS3): Deserialización YAML insegura detectada."
+    fix: "Usa YAML.safe_load o Psych.safe_load para entrada no confiable."
+    examples:
+      - 'YAML.load(user_input)'
+
+  - id: DS4-javascript-deserialization
+    name: "Deserialización Insegura en JavaScript (DS4)"
+    description: "node-serialize, serialize-to-js o funcster pueden evaluar funciones embebidas durante la deserialización."
+    severity: ERROR
+    languages: [javascript]
+    pattern: |-
+      require\(\s*['"](?:node-serialize|serialize-to-js|funcster)['"]\s*\)|\.unserialize\s*\(
+    message: "Deserialización Insegura (DS4): Deserialización insegura en JavaScript detectada."
+    fix: "Usa JSON.parse() para datos no confiables; nunca deserialices formatos de serialización ejecutables."
+    examples:
+      - "require('node-serialize')"

@@ -70,3 +70,28 @@ rules:
     pattern: '\b(exec|eval)\s*\(.*\b(base64|urllib|requests|urlopen|__import__|b64decode|compile|decode)\b'
     message: "Código Peligroso (AST8): Cadena de ejecución peligrosa detectada."
     fix: "Rompe la cadena de ejecución. Nunca combines exec/eval con fuentes dinámicas."
+
+  - id: AST9-reflective-getattr
+    name: "Sumidero Reflexivo vía getattr() (AST9)"
+    description: "getattr() con un nombre de sumidero peligroso literal (system, popen, exec, eval) evade la detección por nombre."
+    severity: ERROR
+    languages: [python]
+    pattern: |-
+      \bgetattr\s*\(\s*(?:os|subprocess|builtins|importlib)\s*,\s*['"](?:exec|eval|system|popen|__import__)['"]\s*\)
+    message: "Código Peligroso (AST9): Sumidero de ejecución reflexivo vía getattr() detectado."
+    fix: "No resuelvas sumideros de ejecución de forma reflexiva; llama explícitamente a la función prevista."
+    examples:
+      - 'getattr(os, "system")("id")'
+
+  - id: AST10-insecure-deserialization
+    name: "Deserialización Insegura (AST10)"
+    description: "Deserialización en Python de datos no confiables mediante pickle, marshal, dill, joblib o yaml.load."
+    severity: WARNING
+    languages: [python]
+    pattern: |-
+      \b(?:pickle|cPickle|_pickle|dill|marshal|jsonpickle)\s*\.\s*(?:loads?|decode)\s*\(|\bjoblib\.load\s*\(|\bpandas\.read_pickle\s*\(|\byaml\.(?:unsafe_load|load_all)\s*\(|\byaml\.load\s*\(
+    message: "Código Peligroso (AST10): Deserialización insegura detectada."
+    fix: "Usa formatos seguros (JSON) o un cargador endurecido; nunca deserialices bytes no confiables con pickle o yaml.load."
+    examples:
+      - 'pickle.loads(data)'
+      - 'yaml.load(stream)'

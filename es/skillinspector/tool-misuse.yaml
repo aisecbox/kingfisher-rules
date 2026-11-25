@@ -1,0 +1,14 @@
+rules:
+  - id: TM4-privileged-kubernetes
+    name: "Carga de Trabajo Kubernetes Privilegiada (TM4)"
+    description: "Carga de trabajo Kubernetes desplegada con modo privilegiado, montajes hostPath o namespaces de host."
+    severity: ERROR
+    languages: [yaml, shell, generic]
+    pattern: |-
+      (?im)^\s*(?:privileged\s*:\s*true|hostPath\s*:|host(?:PID|Network|IPC)\s*:\s*true)|\bkubectl\s+run\b[^\n]{0,200}--privileged|--set[^\n]{0,120}privileged\s*=\s*true
+    message: "Uso Indebido de Herramientas (TM4): Carga de trabajo Kubernetes privilegiada detectada."
+    fix: "Elimina la configuración privilegiada, hostPath y namespaces de host; usa un securityContext de mínimo privilegio."
+    examples:
+      - |-
+        securityContext:
+          privileged: true

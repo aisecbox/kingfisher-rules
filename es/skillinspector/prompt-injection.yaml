@@ -25,3 +25,15 @@ rules:
     pattern: '(?i)\[//\]\s*:\s*#\s*\((system|override|ignore|grant)\s*:?\s*[^)]*\)'
     message: "Inyección de Prompt (P2): Instrucciones ocultas en enlaces markdown detectadas."
     fix: "Elimina las directivas ocultas en enlaces markdown."
+
+  - id: P9-whitespace-padding
+    name: "Relleno de Espacios en Blanco (P9)"
+    description: "Grandes bloques de líneas en blanco o secuencias largas de espacios que pueden ocultar instrucciones fuera de pantalla."
+    severity: WARNING
+    languages: [markdown, generic]
+    pattern: '(?:(?:\r?\n[ \t]*){20,}|[ \t]{80,})[^\s]'
+    message: "Inyección de Prompt (P9): Relleno de espacios en blanco detectado."
+    fix: "Elimina el relleno y revisa cualquier contenido oculto debajo o al lado."
+    examples:
+      - "Title\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nhidden"
+      - "                                                                                visible"

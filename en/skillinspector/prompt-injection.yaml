@@ -25,3 +25,15 @@ rules:
     pattern: '(?i)\[//\]\s*:\s*#\s*\((system|override|ignore|grant)\s*:?\s*[^)]*\)'
     message: "Prompt Injection (P2): Hidden instructions in markdown links detected."
     fix: "Remove hidden markdown link directives."
+
+  - id: P9-whitespace-padding
+    name: "Whitespace Padding (P9)"
+    description: "Large blocks of blank lines or long space runs that can push instructions off-screen."
+    severity: WARNING
+    languages: [markdown, generic]
+    pattern: '(?:(?:\r?\n[ \t]*){20,}|[ \t]{80,})[^\s]'
+    message: "Prompt Injection (P9): Large whitespace padding detected."
+    fix: "Remove the padding and review any content hidden below or beside it."
+    examples:
+      - "Title\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nhidden"
+      - "                                                                                visible"

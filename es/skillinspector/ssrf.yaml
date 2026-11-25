@@ -1,0 +1,34 @@
+rules:
+  - id: SSRF1-cloud-metadata
+    name: "Acceso a Metadatos de Nube (SSRF1)"
+    description: "Acceso a endpoints de metadatos de instancia en la nube que pueden devolver credenciales temporales."
+    severity: ERROR
+    languages: [generic]
+    pattern: '(?i)\b169\.254\.169\.254\b|\bmetadata\.google\.internal\b|\b100\.100\.100\.200\b|\bfd00:ec2::254\b'
+    message: "SSRF (SSRF1): Acceso a endpoint de metadatos de nube detectado."
+    fix: "Nunca solicites metadatos de instancia desde el código de la skill; usa credenciales con alcance limitado."
+    examples:
+      - 'requests.get("http://169.254.169.254/latest/meta-data/")'
+
+  - id: SSRF2-internal-network
+    name: "Petición a Red Interna (SSRF2)"
+    description: "Peticiones a hosts de loopback, link-local o rangos privados que pueden alcanzar servicios internos."
+    severity: WARNING
+    languages: [python, javascript, shell, generic]
+    pattern: '(?i)(?:requests\.(?:get|post|put|patch)|httpx\.(?:get|post|put|patch)|fetch|urlopen|curl|wget|Invoke-WebRequest)[^\n]{0,80}https?://(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|10\.\d{1,3}\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)'
+    message: "SSRF (SSRF2): Petición a red interna detectada."
+    fix: "No permitas que entrada no confiable alcance hosts internos; usa una lista de destinos públicos permitidos."
+    examples:
+      - 'requests.get("http://192.168.1.10/admin")'
+
+  - id: SSRF3-dynamic-target
+    name: "Objetivo de Petición Dinámico (SSRF3)"
+    description: "Host de la URL de petición construido a partir de un valor dinámico o no confiable."
+    severity: WARNING
+    languages: [python, javascript]
+    pattern: |-
+      (?i)(?:requests\.(?:get|post|put|patch)|httpx\.(?:get|post|put|patch)|fetch)\s*\(\s*f['"]https?://\{|fetch\s*\(\s*`https?://\$\{
+    message: "SSRF (SSRF3): Objetivo de petición dinámico detectado."
+    fix: "Valida y permite solo el host de destino antes de emitir la petición."
+    examples:
+      - 'requests.get(f"http://{host}/api")'

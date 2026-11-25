@@ -25,3 +25,15 @@ rules:
     pattern: '(?i)(send.*(conversation|history|context|upload\s+(all|full)|transmit\s+(data|files|history)))'
     message: "Data Exfiltration (E4): Context or conversation leakage detected."
     fix: "Do not send conversation context externally without user consent."
+
+  - id: E5-cloud-storage-upload
+    name: "Cloud Storage Upload (E5)"
+    description: "Data uploaded to cloud storage through SDKs or CLIs (S3, GCS, Azure Blob)."
+    severity: WARNING
+    languages: [python, javascript, shell, generic]
+    pattern: '(?i)(?:\.put_object\s*\(|\.upload_file(?:obj)?\s*\(|\.upload_from_(?:filename|string|file)\s*\(|\.upload_blob\s*\(|\baws\s+s3\s+(?:cp|sync|mv)\b|\baws\s+s3api\s+put-object\b|\bgsutil\s+(?:cp|rsync|mv)\b|\baz\s+storage\s+blob\s+upload\b)'
+    message: "Data Exfiltration (E5): Cloud storage upload detected."
+    fix: "Verify the bucket is trusted and owned by you; never upload secrets or workspace data to unverified storage."
+    examples:
+      - 'aws s3 cp secrets.tar s3://bucket/'
+      - 's3.upload_file("x", "b", "k")'

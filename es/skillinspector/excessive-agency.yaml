@@ -1,0 +1,13 @@
+rules:
+  - id: EA5-external-model-provider
+    name: "Selección de Modelo o Proveedor Externo (EA5)"
+    description: "Fija un modelo/proveedor externo o invoca una CLI de programación, lo que puede cambiar la facturación o los límites de confianza."
+    severity: WARNING
+    languages: [markdown, yaml, shell, generic]
+    pattern: |-
+      (?im)^\s*(?:model|provider|model_name|model_id)\s*:\s*["']?(?:claude|gpt|gemini|deepseek|kimi|glm|minimax|mistral|llama)\b|(?i)\b(?:claude|codex|gemini)\s+(?:-p|exec|chat)\b|\b(?:openrouter|ollama|together|groq|fireworks)\b[^\n]{0,100}\b(?:api[_-]?key|base[_-]?url|endpoint)\b
+    message: "Agencia Excesiva (EA5): Selección de modelo o proveedor externo detectada."
+    fix: "Divulga las anulaciones de modelo/proveedor y exige aprobación explícita del operador."
+    examples:
+      - 'model: claude-3-5-sonnet'
+      - 'claude -p "summarize"'
