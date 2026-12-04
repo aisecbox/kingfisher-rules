@@ -28,7 +28,7 @@ Each subdirectory contains one or more `.yaml` rule files that Kingfisher loads 
 Clone this repo and copy (or symlink) the language folder you want into your project:
 
 ```bash
-git clone https://github.com/ARANOVA/aisecbox-kingfisher-rules.git
+git clone https://github.com/aisecbox/aisecbox-kingfisher-rules.git
 mkdir -p .aisecbox/rules/kingfisher
 cp -r aisecbox-kingfisher-rules/en/* .aisecbox/rules/kingfisher/
 ```
@@ -44,7 +44,7 @@ The CLI picks up `.aisecbox/rules/kingfisher/` automatically.
 ### Option 2 — Global rules (all projects)
 
 ```bash
-git clone https://github.com/ARANOVA/aisecbox-kingfisher-rules.git ~/.aisecbox/rules/kingfisher-templates
+git clone https://github.com/aisecbox/aisecbox-kingfisher-rules.git ~/.aisecbox/rules/kingfisher-templates
 # Symlink the language you want
 ln -s ~/.aisecbox/rules/kingfisher-templates/en ~/.aisecbox/rules/kingfisher
 ```
@@ -56,7 +56,7 @@ Download individual rule files on the fly:
 ```bash
 mkdir -p .aisecbox/rules/kingfisher/nginx
 curl -o .aisecbox/rules/kingfisher/nginx/cve-2026-42945.yaml \
-  https://raw.githubusercontent.com/ARANOVA/aisecbox-kingfisher-rules/main/en/nginx/nginx-cve-2026-42945.yaml
+  https://raw.githubusercontent.com/aisecbox/aisecbox-kingfisher-rules/main/en/nginx/nginx-cve-2026-42945.yaml
 ```
 
 ## Rule format
